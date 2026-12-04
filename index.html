@@ -132,4 +132,1445 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
   border-radius:var(--r-s); font-size:.9rem; font-weight:500; background:var(--bg2);
   border:1px solid transparent; transition:all .12s; color:var(--tx0);
 }
-.cal-day:hover { background:var(--bg3
+.cal-day:hover { background:var(--bg3); border-color:var(--line2); }
+.cal-day:active { transform:scale(.94); }
+.cal-day.empty { background:transparent; pointer-events:none; }
+.cal-day.today { border-color:var(--tx2); }
+.cal-day.sel { box-shadow:0 0 0 2px var(--pri); border-color:var(--pri); z-index:1; }
+.cal-day.has-show { background:rgba(245,165,36,.18); color:var(--show); font-weight:700; border-color:rgba(245,165,36,.35); }
+.cal-day.has-dob  { background:rgba(45,212,191,.18); color:var(--dob); font-weight:700; border-color:rgba(45,212,191,.35); }
+.cal-day.has-fest { background:rgba(167,139,250,.18); color:var(--fest); font-weight:700; border-color:rgba(167,139,250,.35); }
+.cal-day .dot {
+  position:absolute; bottom:4px; width:4px; height:4px; border-radius:50%;
+  background:currentColor; opacity:.9;
+}
+.cal-legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:.72rem; color:var(--tx1); }
+.cal-legend span { display:inline-flex; align-items:center; gap:6px; }
+.cal-legend i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+.leg-show { background:var(--show); } .leg-dob { background:var(--dob); } .leg-fest { background:var(--fest); }
+
+/* ===================== DAY PANEL ===================== */
+.day-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.day-title { font-size:1.15rem; font-weight:800; letter-spacing:-.01em; }
+.day-sub { color:var(--tx2); font-size:.85rem; }
+.tag {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px;
+  font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+}
+.tag-show { background:rgba(245,165,36,.15); color:var(--show); }
+.tag-dob { background:rgba(45,212,191,.15); color:var(--dob); }
+.tag-fest { background:rgba(167,139,250,.15); color:var(--fest); }
+.tag-ok { background:var(--ok-bg); color:var(--ok); }
+
+/* SHOW CARD */
+.show-card { background:var(--bg2); border:1px solid var(--line); border-radius:var(--r-m); padding:14px; margin-top:12px; }
+.show-card-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.show-idx {
+  width:26px; height:26px; border-radius:50%; background:var(--pri); color:#000;
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; flex-shrink:0;
+}
+.show-del { margin-left:auto; }
+.links-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.chip {
+  display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:999px;
+  background:var(--bg3); border:1px solid var(--line2); font-size:.78rem; font-weight:600;
+  transition:all .15s; color:var(--tx0);
+}
+.chip:hover { border-color:var(--pri); color:var(--pri); }
+.chip svg { width:14px; height:14px; }
+
+/* MODO LEITURA DOS CAMPOS DO SHOW */
+.show-read-grid {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;
+}
+.show-read-item {
+  background:var(--bg1); border:1px solid var(--line); border-radius:var(--r-s);
+  padding:8px 10px;
+}
+.show-read-item.wide { grid-column:1 / -1; }
+.show-read-lbl {
+  font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--tx2); margin-bottom:2px;
+}
+.show-read-val {
+  font-size:.94rem; font-weight:700; color:var(--tx0);
+  white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.35;
+}
+.show-read-meta {
+  display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;
+  font-size:.78rem; font-weight:700; color:var(--pri);
+  background:var(--pri-bg); border:1px solid rgba(245,165,36,.25);
+  padding:3px 9px; border-radius:999px;
+}
+
+/* LISTS (tempos, carga, pdf) */
+.item-row {
+  display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--bg2);
+  border:1px solid var(--line); border-radius:var(--r-s); margin-bottom:6px;
+}
+.item-row .grow { flex:1; min-width:0; }
+.item-row input[type=text], .item-row input[type=time] {
+  background:transparent; border:1px solid transparent; padding:4px 6px; border-radius:6px;
+}
+.item-row input[type=text]:hover, .item-row input[type=time]:hover { border-color:var(--line2); background:var(--bg3); }
+.item-row input[type=text]:focus, .item-row input[type=time]:focus { background:var(--bg0); border-color:var(--pri); }
+
+/* MODO LEITURA DO CRONOGRAMA */
+.tempo-read-row {
+  display:flex; align-items:flex-start; gap:12px; padding:11px 12px;
+  background:var(--bg2); border:1px solid var(--line); border-radius:var(--r-s);
+  margin-bottom:7px; text-align:left; width:100%; transition:border-color .15s, background .15s;
+}
+.tempo-read-row:hover { border-color:var(--line2); background:var(--bg3); }
+.tempo-time-badge {
+  font-variant-numeric:tabular-nums; font-weight:800; font-size:.92rem;
+  color:var(--pri); background:var(--pri-bg); border:1px solid rgba(245,165,36,.28);
+  padding:3px 8px; border-radius:6px; flex-shrink:0; line-height:1.3;
+}
+.tempo-read-txt {
+  flex:1; font-size:.95rem; font-weight:600; color:var(--tx0);
+  line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.tempo-read-hint {
+  font-size:.72rem; color:var(--tx2); margin-top:4px;
+}
+
+.chk-done { text-decoration:line-through; opacity:.5; }
+.add-row { display:flex; gap:8px; margin-top:8px; }
+.add-row input { flex:1; }
+.empty-note { color:var(--tx2); font-size:.85rem; font-style:italic; padding:8px 0; }
+
+/* ===================== MODAL / TOAST ===================== */
+.overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; z-index:100; padding:16px;
+  opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.overlay.open { opacity:1; pointer-events:auto; }
+.modal {
+  background:var(--bg1); border:1px solid var(--line2); border-radius:var(--r-l);
+  width:100%; max-width:440px; padding:20px; box-shadow:var(--sh);
+  transform:translateY(12px) scale(.98); transition:transform .2s;
+  max-height:85dvh; overflow-y:auto;
+}
+.overlay.open .modal { transform:none; }
+.modal h3 { font-size:1.05rem; margin-bottom:4px; }
+.modal p { color:var(--tx1); font-size:.85rem; margin-bottom:14px; }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap; }
+
+#toast {
+  position:fixed; left:50%; bottom:24px; transform:translate(-50%,80px);
+  background:var(--bg3); color:var(--tx0); border:1px solid var(--line2);
+  padding:10px 18px; border-radius:999px; font-size:.85rem; font-weight:600;
+  box-shadow:var(--sh); z-index:200; transition:transform .25s, opacity .25s; opacity:0;
+  pointer-events:none; max-width:90vw; text-align:center;
+}
+#toast.show { transform:translate(-50%,0); opacity:1; }
+#toast.ok { border-color:var(--ok); }
+#toast.err { border-color:var(--err); }
+
+/* FAB */
+.fab {
+  position:fixed; right:16px; bottom:16px; width:52px; height:52px; border-radius:50%;
+  background:var(--pri); color:#000; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 16px rgba(245,165,36,.4); z-index:60; transition:transform .15s;
+}
+.fab:active { transform:scale(.92); }
+.fab svg { width:24px; height:24px; }
+
+/* PREVIEW WHATSAPP */
+.wa-preview {
+  background:var(--bg0); border:1px solid var(--line); border-radius:var(--r-s);
+  padding:12px; font-family:'SF Mono',Menlo,Consolas,monospace; font-size:.78rem;
+  white-space:pre-wrap; max-height:45dvh; overflow-y:auto; color:var(--tx1); line-height:1.6;
+}
+
+/* SEARCH */
+.search-wrap { position:relative; flex:1; min-width:180px; }
+.search-wrap svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--tx2); width:15px; height:15px; }
+.search-wrap input { padding-left:32px; }
+
+/* AGENDA LIST */
+.agenda-item {
+  display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg2);
+  border:1px solid var(--line); border-radius:var(--r-s); cursor:pointer; transition:all .15s;
+}
+.agenda-item:hover { border-color:var(--pri); background:var(--bg3); }
+.agenda-date {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  width:48px; height:48px; border-radius:var(--r-s); background:var(--bg3); flex-shrink:0;
+}
+.agenda-date b { font-size:1.1rem; line-height:1.1; }
+.agenda-date small { font-size:.6rem; text-transform:uppercase; color:var(--tx2); }
+.agenda-info { flex:1; min-width:0; }
+.agenda-info .t { font-weight:700; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.agenda-info .s { font-size:.75rem; color:var(--tx2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* AJUSTES SOLICITADOS: CORES AMARELO/ROXO, TEXTO NA DATA E PAINEL NA PRÓPRIA DATA */
+.cal-day {
+  aspect-ratio: auto !important;
+  min-height: 76px;
+  padding: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3px;
+  text-align: left;
+  overflow: hidden;
+}
+@media(max-width:640px){
+  .cal-day { min-height: 62px; padding: 5px; font-size: .8rem; }
+}
+.cal-day.has-show-future,
+.cal-day.has-show,
+.cal-day.has-dob,
+.cal-day.has-fest {
+  background: rgba(250, 204, 21, .16) !important;
+  color: #fde047 !important;
+  border-color: rgba(250, 204, 21, .45) !important;
+  font-weight: 700;
+}
+.cal-day.has-show-past {
+  background: rgba(168, 85, 247, .18) !important;
+  color: #d8b4fe !important;
+  border-color: rgba(168, 85, 247, .45) !important;
+  font-weight: 700;
+}
+.cal-day-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.cal-day-num { font-weight: 800; line-height: 1.1; }
+.cal-day-shows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-show-line {
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .3);
+  color: inherit;
+}
+@media(max-width:640px){
+  .cal-show-line { font-size: .58rem; padding: 1px 4px; }
+}
+.leg-future { background: #facc15 !important; }
+.leg-past { background: #a855f7 !important; }
+.day-inline-panel {
+  margin-top: 14px;
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: var(--r-m);
+  padding: 14px;
+}
+.day-inline-panel.is-future { border-color: rgba(250, 204, 21, .5); }
+.day-inline-panel.is-past { border-color: rgba(168, 85, 247, .5); }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-block">
+    <div class="brand-title" id="brandTitle" title="Clique para editar">
+      <span class="txt" id="brandTitleTxt">Selfmademan</span>
+      <span class="edit-hint">✎</span>
+    </div>
+    <button class="brand-sub" id="brandSub" title="Clique para editar">
+      <span id="brandSubTxt">Equipe kayblack</span>
+      <span>✎</span>
+    </button>
+  </div>
+  <div class="top-actions">
+    <div class="sync-pill" id="syncPill" title="Status da sincronização em tempo real">
+      <span class="sync-dot"></span>
+      <span id="syncLabel">Conectando...</span>
+    </div>
+    <button class="btn btn-sm" id="btnSyncNow" title="Sincronizar agora">Sync</button>
+    <button class="btn btn-sm" id="btnSearch" title="Buscar shows">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Buscar
+    </button>
+    <button class="btn btn-sm" id="btnData" title="Exportar / Importar">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Backup
+    </button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- CALENDÁRIO -->
+  <section class="sec card" id="calSection">
+    <div class="cal-head">
+      <button class="btn btn-icon" id="prevMonth" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ic"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="cal-month" id="calMonth">—</div>
+      <button class="btn btn-icon" id="nextMonth" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ic"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="btn btn-sm" id="btnToday">Hoje</button>
+    </div>
+    <div class="cal-grid" id="calDow"></div>
+    <div class="cal-grid" id="calDays"></div>
+    <div class="cal-legend">
+      <span><i class="leg-future"></i> Show (ainda não passou / hoje)</span>
+      <span><i class="leg-past"></i> Show passado</span>
+    </div>
+  <!-- PAINEL DO DIA -->
+  <div class="day-inline-panel" id="daySection" style="display:none">
+    <div class="card">
+      <div class="day-head">
+        <div style="flex:1;min-width:200px">
+          <div class="day-title" id="dayTitle">—</div>
+          <div class="day-sub" id="daySub">—</div>
+        </div>
+        <span id="dayBadge"></span>
+        <button type="button" class="btn btn-sm" id="btnCloseDay" title="Fechar data">Fechar</button>
+        <button class="btn btn-sm" id="btnToggleShowEdit" title="Alternar entre leitura limpa e edição">Editar</button>
+        <button class="btn btn-pri btn-sm" id="btnAddShow">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Novo show
+        </button>
+      </div>
+      <div id="showsList"></div>
+    </div>
+
+    <!-- TEMPOS E MOVIMENTOS -->
+    <div class="card">
+      <div class="sec-title">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Cronograma — Tempos &amp; Movimentos
+        <span class="grow"></span>
+        <button class="btn btn-sm" id="btnToggleTempoEdit" title="Alternar entre leitura limpa e edição">Editar</button>
+        <button class="btn btn-sm btn-pri" id="btnAddTempo">+ Horário</button>
+      </div>
+      <div id="temposList"></div>
+      <div class="add-row" id="temposAddRow" style="display:none">
+        <input type="time" id="newTempoTime" style="max-width:120px">
+        <input type="text" id="newTempoTxt" placeholder="Ex.: Saída do hotel, passagem de som...">
+        <button class="btn btn-pri btn-sm" id="btnConfirmTempo">Add</button>
+      </div>
+    </div>
+
+    <!-- CARGA / EQUIPAMENTOS -->
+    <div class="card">
+      <div class="sec-title">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Carga — Equipamentos
+        <span class="grow"></span>
+        <button class="btn btn-sm" id="btnAddCarga">+ Item</button>
+      </div>
+      <div id="cargaList"></div>
+      <div class="add-row" id="cargaAddRow" style="display:none">
+        <input type="text" id="newCargaTxt" placeholder="Ex.: Caixa de som, microfone, baú...">
+        <button class="btn btn-pri btn-sm" id="btnConfirmCarga">Add</button>
+      </div>
+    </div>
+
+    <!-- PDFs -->
+    <div class="card">
+      <div class="sec-title">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+        PDFs da data
+        <span class="grow"></span>
+        <button class="btn btn-sm" id="btnAddPdf">+ Anexar PDF</button>
+      </div>
+      <div id="pdfList"></div>
+      <div class="add-row" id="pdfAddRow" style="display:none;flex-direction:column;align-items:stretch">
+        <select id="pdfType">
+          <option value="data">PDF da Data / Cronograma</option>
+          <option value="aereo">PDF Aéreo / Voucher</option>
+        </select>
+        <input type="file" id="pdfFile" accept="application/pdf">
+        <button class="btn btn-pri btn-sm" id="btnConfirmPdf">Anexar</button>
+      </div>
+    </div>
+  </div>
+
+  </section>
+
+  <!-- AGENDA / BUSCA -->
+  <section class="sec card" id="agendaSection">
+    <div class="sec-title">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span id="agendaTitle">Próximos shows</span>
+    </div>
+    <div class="search-wrap" id="searchWrap" style="display:none;margin-bottom:12px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar por cidade, local, formato...">
+    </div>
+    <div id="agendaList"></div>
+  </section>
+</div>
+
+<button class="fab" id="fab" title="Ir para hoje">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+</button>
+
+<!-- MODAL GENÉRICO -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBox">
+    <h3 id="modalTitle">—</h3>
+    <p id="modalMsg">—</p>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="pdfViewer" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;padding:12px;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0">
+    <a class="btn btn-pri btn-sm" id="pdfExternal" href="#" target="_blank" rel="noopener">Abrir em tela cheia / aba</a>
+    <button class="btn btn-danger btn-sm" id="pdfClose">Fechar</button>
+  </div>
+  <div style="flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:8px;background:#fff">
+    <iframe id="pdfFrame" style="width:100%;height:100%;min-height:80dvh;border:none;display:block;background:#fff"></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ CONFIG SUPABASE ============ */
+const SUPABASE_URL = 'https://ebgvgphfamdxlppowxht.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8QJVOoLHue36qoXkHl4GcQ_6_d2oaVE';
+const SYNC_ROW_ID = 'selfmademan-equipe-kayblack';
+
+/* ============ UTIL ============ */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DOW = ['D','S','T','Q','Q','S','S'];
+const pad = (n) => String(n).padStart(2,'0');
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso = (s) => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayIso = () => iso(new Date());
+const DOW_FULL = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, type='ok') {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.className = ''; }, 2200);
+}
+
+/* ============ INDEXEDDB ============ */
+const DB_NAME = 'selfmademan_db', DB_VER = 1;
+let db = null;
+
+const memStore = { kv: new Map(), pdfs: new Map() };
+function openDB() {
+  return new Promise((res) => {
+    try {
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+        if (!d.objectStoreNames.contains('pdfs')) d.createObjectStore('pdfs');
+      };
+      req.onsuccess = () => { db = req.result; res(db); };
+      req.onerror = () => { db = null; res(null); };
+    } catch (_) { db = null; res(null); }
+  });
+}
+function idbGet(store, key) {
+  if (!db) return Promise.resolve(memStore[store].get(key));
+  return new Promise((res) => {
+    try {
+      const tx = db.transaction(store, 'readonly').objectStore(store).get(key);
+      tx.onsuccess = () => res(tx.result); tx.onerror = () => res(memStore[store].get(key));
+    } catch (_) { res(memStore[store].get(key)); }
+  });
+}
+function idbSet(store, key, val) {
+  memStore[store].set(key, val);
+  if (!db) return Promise.resolve();
+  return new Promise((res) => {
+    try {
+      const tx = db.transaction(store, 'readwrite').objectStore(store).put(val, key);
+      tx.onsuccess = () => res(); tx.onerror = () => res();
+    } catch (_) { res(); }
+  });
+}
+function idbDel(store, key) {
+  memStore[store].delete(key);
+  if (!db) return Promise.resolve();
+  return new Promise((res) => {
+    try {
+      const tx = db.transaction(store, 'readwrite').objectStore(store).delete(key);
+      tx.onsuccess = () => res(); tx.onerror = () => res();
+    } catch (_) { res(); }
+  });
+}
+function idbKeys(store) {
+  if (!db) return Promise.resolve(Array.from(memStore[store].keys()));
+  return new Promise((res) => {
+    try {
+      const tx = db.transaction(store, 'readonly').objectStore(store).getAllKeys();
+      tx.onsuccess = () => res(tx.result || []); tx.onerror = () => res(Array.from(memStore[store].keys()));
+    } catch (_) { res(Array.from(memStore[store].keys())); }
+  });
+}
+
+/* ============ STATE & CLOUD SYNC ============ */
+let state = {
+  brand: { title: 'Selfmademan', sub: 'Equipe kayblack' },
+  days: {},
+  ui: { calY: new Date().getFullYear(), calM: new Date().getMonth(), selDate: null, search: '', searchMode: false, tempoEditMode: false, showEditMode: false },
+  updatedAt: 0
+};
+
+let syncing = false;
+let pendingPush = null;
+let lastCloudStamp = 0;
+
+function setSyncStatus(mode, label) {
+  const pill = $('#syncPill');
+  const txt = $('#syncLabel');
+  if (!pill || !txt) return;
+  pill.className = 'sync-pill ' + mode;
+  txt.textContent = label;
+}
+
+function getSharedPayload() {
+  const cleanDays = {};
+  for (const [k, d] of Object.entries(state.days || {})) {
+    cleanDays[k] = {
+      shows: Array.isArray(d.shows) ? d.shows : [],
+      tempos: (Array.isArray(d.tempos) && d.tempos.length) ? d.tempos : defaultTempos(),
+      carga: Array.isArray(d.carga) ? d.carga : [],
+      pdfs: Array.isArray(d.pdfs) ? d.pdfs.map(p => ({ id: p.id, type: p.type, name: p.name })) : []
+    };
+  }
+  return {
+    brand: { title: state.brand.title, sub: state.brand.sub },
+    days: cleanDays,
+    updatedAt: state.updatedAt || Date.now()
+  };
+}
+
+async function pushToSupabase(silent = true) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  if (syncing) {
+    clearTimeout(pendingPush);
+    pendingPush = setTimeout(() => pushToSupabase(silent), 400);
+    return;
+  }
+  syncing = true;
+  setSyncStatus('syncing', 'Salvando...');
+  try {
+    const now = Date.now();
+    state.updatedAt = now;
+    await idbSet('kv', 'state', state);
+    const body = {
+      id: SYNC_ROW_ID,
+      payload: getSharedPayload(),
+      updated_at: new Date(now).toISOString()
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/tour_sync?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    lastCloudStamp = now;
+    setSyncStatus('live', 'Sincronizado');
+    if (!silent) toast('Sincronizado com a equipe!');
+  } catch (err) {
+    setSyncStatus('err', 'Sem nuvem');
+    if (!silent) toast('Falha ao sincronizar com a nuvem', 'err');
+  } finally {
+    syncing = false;
+  }
+}
+
+async function pullFromSupabase(silent = true) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  setSyncStatus('syncing', 'Atualizando...');
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/tour_sync?id=eq.${encodeURIComponent(SYNC_ROW_ID)}&select=payload,updated_at`,
+      {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+      const p = rows[0].payload;
+      const cloudTime = Number(p.updatedAt) || (rows[0].updated_at ? Date.parse(rows[0].updated_at) : 0) || 0;
+      const localTime = Number(state.updatedAt) || 0;
+      if (p.days && typeof p.days === 'object' && Object.keys(p.days).length > 0 && (cloudTime >= localTime || localTime === 0)) {
+        if (p.brand) {
+          state.brand = {
+            title: p.brand.title || state.brand.title,
+            sub: p.brand.sub || state.brand.sub
+          };
+          await idbSet('kv', 'brand', state.brand);
+        }
+        const mergedDays = {};
+        for (const [k, d] of Object.entries(p.days)) {
+          const localPdfs = (state.days[k] && Array.isArray(state.days[k].pdfs)) ? state.days[k].pdfs : [];
+          const cloudPdfs = Array.isArray(d.pdfs) ? d.pdfs : [];
+          mergedDays[k] = {
+            shows: Array.isArray(d.shows) ? d.shows : [],
+            tempos: (Array.isArray(d.tempos) && d.tempos.length) ? d.tempos : defaultTempos(),
+            carga: Array.isArray(d.carga) ? d.carga : [],
+            pdfs: cloudPdfs.length ? cloudPdfs : localPdfs
+          };
+        }
+        state.days = mergedDays;
+        state.updatedAt = Math.max(cloudTime, Date.now());
+        lastCloudStamp = state.updatedAt;
+        await idbSet('kv', 'state', state);
+        renderBrand();
+        renderCal();
+        if (state.ui.selDate) renderDay();
+        renderAgenda();
+        if (!silent) toast('Agenda atualizada pela equipe!');
+      } else if (Object.keys(state.days || {}).length > 0 && localTime > cloudTime) {
+        await pushToSupabase(silent);
+      }
+    } else if (Object.keys(state.days || {}).length > 0) {
+      await pushToSupabase(true);
+    }
+    setSyncStatus('live', 'Sincronizado');
+  } catch (err) {
+    setSyncStatus('err', 'Offline / Erro');
+    if (!silent) toast('Não foi possível puxar da nuvem', 'err');
+  }
+}
+
+function startRealtime() {
+  if (!SUPABASE_URL || !SUPABASE_KEY || typeof WebSocket === 'undefined') return;
+  try {
+    const wsUrl = SUPABASE_URL.replace(/^https:/, 'wss:') + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_KEY)}&vsn=1.0.0`;
+    const ws = new WebSocket(wsUrl);
+    let hb = null;
+    ws.onopen = () => {
+      ws.send(JSON.stringify({
+        topic: 'realtime:public:tour_sync',
+        event: 'phx_join',
+        payload: { config: { broadcast: { ack: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'tour_sync' }] } },
+        ref: '1'
+      }));
+      hb = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' }));
+        }
+      }, 25000);
+    };
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'postgres_changes' && msg.payload && msg.payload.data) {
+          const rec = msg.payload.data.record;
+          if (rec && rec.id === SYNC_ROW_ID) {
+            const stamp = rec.payload && rec.payload.updatedAt ? Number(rec.payload.updatedAt) : 0;
+            if (!syncing && stamp > lastCloudStamp) {
+              pullFromSupabase(true);
+            }
+          }
+        }
+      } catch (_) {}
+    };
+    ws.onclose = () => { if (hb) clearInterval(hb); };
+    ws.onerror = () => { if (hb) clearInterval(hb); };
+  } catch (_) {}
+}
+
+async function saveState(syncCloud = true) {
+  state.updatedAt = Date.now();
+  await idbSet('kv', 'state', state);
+  if (syncCloud) await pushToSupabase(true);
+}
+async function saveBrand(syncCloud = true) {
+  await idbSet('kv', 'brand', state.brand);
+  if (syncCloud) await pushToSupabase(true);
+}
+
+function defaultTempos() {
+  return [
+    { time: '', txt: 'GR6 - CARREGAR VAN', done: false },
+    { time: '', txt: 'UNIPARE (POSTO)', done: false },
+    { time: '', txt: 'SAÍDA VAN', done: false },
+    { time: '', txt: 'CHEGADA PASSAGEM DE SOM', done: false },
+    { time: '', txt: 'INÍCIO PASSAGEM DE SOM', done: false },
+    { time: '', txt: 'FIM PASSAGEM DE SOM / ABERTURA DA CASA', done: false },
+    { time: '', txt: 'SEGUNDA SAÍDA VAN UNIPARE', done: false },
+    { time: '', txt: 'DJ LKUSH TOCANDO / TODOS EM POSIÇÃO', done: false },
+    { time: '', txt: 'SHOWTIME', done: false },
+    { time: '', txt: 'FIM/DESMONTAGEM/ATENDIMENTO FOTOS/UNIPARE X GR6.', done: false }
+  ];
+}
+function getDay(isoDate) {
+  if (!state.days[isoDate]) state.days[isoDate] = { shows: [], tempos: defaultTempos(), carga: [], pdfs: [] };
+  const d = state.days[isoDate];
+  if (!d.shows) d.shows = [];
+  if (!d.tempos) d.tempos = defaultTempos();
+  if (!d.carga) d.carga = []; if (!d.pdfs) d.pdfs = [];
+  return d;
+}
+function newShow() {
+  return {
+    formato: 'Show Completo', horaSaida: '', showtime: '', local: '', cidade: '',
+    endereco: '', clima: '', linkEvento: '', transporte: '', motorista: '',
+    telMotorista: '', voo: '', hotel: '', distHotel: '', obs: '', tipo: 'show'
+  };
+}
+
+/* ============ BRAND ============ */
+function renderBrand() {
+  $('#brandTitleTxt').textContent = state.brand.title;
+  $('#brandSubTxt').textContent = state.brand.sub;
+  document.title = `Kayblack agenda — ${state.brand.title}`;
+}
+async function editBrand(which) {
+  const cur = which === 'title' ? state.brand.title : state.brand.sub;
+  const label = which === 'title' ? 'título principal' : 'subtítulo / badge da equipe';
+  promptModal('Editar ' + label, 'Este nome aparece no topo do app e é salvo na hora.', cur, async (v) => {
+    if (v === null) return;
+    const val = v.trim();
+    if (!val) { toast('Não pode ficar vazio', 'err'); return; }
+    if (which === 'title') state.brand.title = val; else state.brand.sub = val;
+    renderBrand(); await saveBrand(); toast('Atualizado!');
+  });
+}
+
+/* ============ CALENDAR ============ */
+function buildDow() {
+  $('#calDow').innerHTML = DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
+}
+function dayKind(d) {
+  if (!d.shows || !d.shows.length) return null;
+  if (d.shows.some(s => s.tipo === 'festival' || s.formato === 'Festival')) return 'fest';
+  if (d.shows.length > 1) return 'dob';
+  return 'show';
+}
+function showLabelForCell(s) {
+  const main = (s.cidade || s.local || s.formato || 'Show').trim();
+  return s.showtime ? `${s.showtime} · ${main}` : main;
+}
+function renderCal() {
+  const y = state.ui.calY, m = state.ui.calM;
+  const today = todayIso();
+  $('#calMonth').textContent = `${MONTHS[m]} ${y}`;
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - first.getDay());
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const dIso = iso(d);
+    if (d.getMonth() !== m) { html += `<div class="cal-day empty"></div>`; continue; }
+    const day = state.days[dIso];
+    const shows = (day && Array.isArray(day.shows)) ? day.shows : [];
+    const hasShow = shows.length > 0;
+    const past = dIso < today;
+    const cls = hasShow ? (past ? ' has-show-past' : ' has-show-future') : '';
+    const todayCls = dIso === today ? ' today' : '';
+    const selCls = dIso === state.ui.selDate ? ' sel' : '';
+    const linesHtml = hasShow
+      ? `<div class="cal-day-shows">${shows.slice(0, 2).map(s => `<div class="cal-show-line">${esc(showLabelForCell(s))}</div>`).join('')}${shows.length > 2 ? `<div class="cal-show-line">+${shows.length - 2} show(s)</div>` : ''}</div>`
+      : '';
+    html += `<button type="button" class="cal-day${cls}${todayCls}${selCls}" data-date="${dIso}" aria-label="${dIso}"><div class="cal-day-top"><span class="cal-day-num">${d.getDate()}</span></div>${linesHtml}</button>`;
+  }
+  $('#calDays').innerHTML = html;
+}
+async function selectDate(dIso) {
+  state.ui.selDate = dIso;
+  await saveState(false);
+  renderCal(); renderDay(); renderAgenda();
+  const panel = $('#daySection');
+  panel.style.display = '';
+  panel.scrollIntoView({ behavior: 'nearest', block: 'nearest' });
+}
+
+/* ============ DAY PANEL ============ */
+function fmtDay(dIso) {
+  const d = fromIso(dIso);
+  return `${DOW_FULL[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+}
+function renderDay() {
+  const dIso = state.ui.selDate;
+  if (!dIso) return;
+  const day = getDay(dIso);
+  const panel = $('#daySection');
+  const past = dIso < todayIso();
+  panel.className = 'day-inline-panel ' + (day.shows.length ? (past ? 'is-past' : 'is-future') : '');
+  $('#dayTitle').textContent = fmtDay(dIso);
+  const n = day.shows.length;
+  $('#daySub').textContent = n === 0 ? 'Nenhum show cadastrado ainda.'
+    : n === 1 ? `1 show cadastrado (${past ? 'data passada' : 'data a realizar'})`
+    : `${n} shows cadastrados (${past ? 'data passada' : 'data a realizar'})`;
+  $('#dayBadge').innerHTML = n
+    ? (past ? '<span class="tag tag-fest">Passou</span>' : '<span class="tag tag-show">A realizar</span>')
+    : '';
+
+  const isShowEdit = !!state.ui.showEditMode;
+  const sBtn = $('#btnToggleShowEdit');
+  if (sBtn) {
+    sBtn.textContent = isShowEdit ? 'Ver leitura' : 'Editar';
+    sBtn.className = isShowEdit ? 'btn btn-sm btn-ok' : 'btn btn-sm';
+  }
+
+  const sl = $('#showsList');
+  if (!n) {
+    sl.innerHTML = `<div class="empty-note">Use "Novo show" para começar o dia. Tudo é salvo automaticamente.</div>`;
+  } else {
+    sl.innerHTML = day.shows.map((s, i) => {
+      const maps = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
+      const waze = s.endereco ? `https://waze.com/ul?q=${encodeURIComponent(s.endereco)}&navigate=yes` : '';
+      const ig = s.linkEvento ? (s.linkEvento.startsWith('http') ? s.linkEvento : 'https://instagram.com/' + s.linkEvento.replace('@','')) : '';
+      const linksHtml = (maps||waze||ig||s.telMotorista) ? `<div class="links-row">
+        ${maps?`<a class="chip" href="${esc(maps)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>Maps</a>`:''}
+        ${waze?`<a class="chip" href="${esc(waze)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Waze</a>`:''}
+        ${ig?`<a class="chip" href="${esc(ig)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>`:''}
+        ${s.telMotorista?`<a class="chip" href="https://wa.me/55${esc(s.telMotorista).replace(/\D/g,'')}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Motorista</a>`:''}
+      </div>` : '';
+
+      if (!isShowEdit) {
+        const filled = [
+          { lbl: 'Saída / Chamada', val: s.horaSaida },
+          { lbl: 'Showtime', val: s.showtime },
+          { lbl: 'Clima', val: s.clima },
+          { lbl: 'Local', val: s.local },
+          { lbl: 'Cidade', val: s.cidade },
+          { lbl: 'Transporte', val: s.transporte },
+          { lbl: 'Endereço do show', val: s.endereco, wide: true },
+          { lbl: 'Link / Instagram do evento', val: s.linkEvento, wide: true },
+          { lbl: 'Motorista', val: s.motorista },
+          { lbl: 'Telefone do motorista', val: s.telMotorista },
+          { lbl: 'Voo / Companhia / Localizador', val: s.voo, wide: true },
+          { lbl: 'Hotel', val: s.hotel },
+          { lbl: 'Distância / tempo base–hotel–show', val: s.distHotel },
+          { lbl: 'Observações', val: s.obs, wide: true }
+        ].filter(item => String(item.val ?? '').trim() !== '');
+
+        return `<div class="show-card">
+          <div class="show-card-top">
+            <div class="show-idx">${i+1}</div>
+            <span class="show-read-meta">${esc(s.formato || 'Show Completo')}${s.tipo==='festival'?' · FESTIVAL':''}</span>
+            <button class="btn btn-sm show-del" data-sopen="${i}">Editar</button>
+          </div>
+          ${filled.length ? `<div class="show-read-grid">${filled.map(item => `
+            <div class="show-read-item${item.wide?' wide':''}">
+              <div class="show-read-lbl">${esc(item.lbl)}</div>
+              <div class="show-read-val">${esc(item.val)}</div>
+            </div>`).join('')}</div>`
+          : '<div class="empty-note">Nenhum dado preenchido neste show ainda. Toque em "Editar" para preencher.</div>'}
+          ${linksHtml}
+        </div>`;
+      }
+
+      return `<div class="show-card">
+        <div class="show-card-top">
+          <div class="show-idx">${i+1}</div>
+          <select data-f="formato" data-i="${i}" style="max-width:190px">
+            ${['Show Completo','Pocket Show','Festival','Sem Ballet','Com Cenário','Sem Cenário','Off Stage'].map(f=>`<option ${s.formato===f?'selected':''}>${f}</option>`).join('')}
+          </select>
+          <select data-f="tipo" data-i="${i}" style="max-width:150px">
+            <option value="show" ${s.tipo==='show'?'selected':''}>Tipo: Show</option>
+            <option value="festival" ${s.tipo==='festival'?'selected':''}>Tipo: Festival/Evento</option>
+          </select>
+          <button class="btn btn-danger btn-sm show-del" data-del="${i}">Excluir</button>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Saída / Chamada</label><input type="time" data-f="horaSaida" data-i="${i}" value="${esc(s.horaSaida)}"></div>
+          <div class="field"><label>Showtime</label><input type="time" data-f="showtime" data-i="${i}" value="${esc(s.showtime)}"></div>
+          <div class="field"><label>Clima</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select data-clima-cond="${i}" style="max-width:135px" aria-label="Condição do clima">
+                ${['','☀️ Sol','⛅ Nublado','☁️ Encoberto','🌧️ Chuva','⛈️ Tempestade','🌦️ Garoa','🌙 Noite limpa','🌬️ Vento'].map(c=>{
+                  const curVal = String(s.clima||'');
+                  const matched = c && curVal.includes(c.replace(/^[^\s]+\s+/, ''));
+                  return `<option value="${esc(c)}" ${matched?'selected':''}>${c||'Condição'}</option>`;
+                }).join('')}
+              </select>
+              <select data-clima-temp="${i}" style="max-width:95px" aria-label="Graus">
+                ${['','14°','16°','18°','20°','22°','24°','26°','28°','30°','32°','34°','36°'].map(g=>{
+                  const curVal = String(s.clima||'');
+                  const matched = g && curVal.startsWith(g);
+                  return `<option value="${g}" ${matched?'selected':''}>${g||'°C'}</option>`;
+                }).join('')}
+              </select>
+              <input type="text" data-f="clima" data-i="${i}" placeholder="Ex.: 28° ☀️ Sol" value="${esc(s.clima)}">
+            </div>
+          </div>
+          <div class="field"><label>Local</label><input type="text" data-f="local" data-i="${i}" placeholder="Nome do local/evento" value="${esc(s.local)}"></div>
+          <div class="field"><label>Cidade</label><input type="text" data-f="cidade" data-i="${i}" placeholder="Cidade - UF" value="${esc(s.cidade)}"></div>
+          <div class="field"><label>Transporte</label>
+            <select data-f="transporte" data-i="${i}">
+              ${['','Van','Ônibus','Aéreo','Carro/Sprinter'].map(t=>`<option value="${t}" ${s.transporte===t?'selected':''}>${t||'—'}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="field"><label>Endereço do show</label><input type="text" data-f="endereco" data-i="${i}" placeholder="Rua, número, bairro" value="${esc(s.endereco)}"></div>
+          <div class="field"><label>Link / Instagram do evento</label><input type="text" data-f="linkEvento" data-i="${i}" placeholder="@evento ou link" value="${esc(s.linkEvento)}"></div>
+          <div class="field"><label>Motorista</label><input type="text" data-f="motorista" data-i="${i}" placeholder="Nome do motorista" value="${esc(s.motorista)}"></div>
+          <div class="field"><label>Telefone do motorista</label><input type="tel" data-f="telMotorista" data-i="${i}" placeholder="(00) 00000-0000" value="${esc(s.telMotorista)}"></div>
+          <div class="field"><label>Voo / Companhia / Localizador</label><input type="text" data-f="voo" data-i="${i}" placeholder="Ex.: LA3456 · LATAM · XYZ123" value="${esc(s.voo)}"></div>
+          <div class="field"><label>Hotel</label><input type="text" data-f="hotel" data-i="${i}" placeholder="Nome do hotel" value="${esc(s.hotel)}"></div>
+          <div class="field"><label>Distância / tempo base–hotel–show</label><input type="text" data-f="distHotel" data-i="${i}" placeholder="Ex.: 12 km · 25 min" value="${esc(s.distHotel)}"></div>
+          <div class="field"><label>Observações</label><input type="text" data-f="obs" data-i="${i}" placeholder="Detalhes da produção" value="${esc(s.obs)}"></div>
+        </div>
+        ${linksHtml}
+      </div>`;
+    }).join('');
+  }
+
+  const isTempoEdit = !!state.ui.tempoEditMode;
+  const tBtn = $('#btnToggleTempoEdit');
+  if (tBtn) {
+    tBtn.textContent = isTempoEdit ? 'Ver leitura' : 'Editar';
+    tBtn.className = isTempoEdit ? 'btn btn-sm btn-ok' : 'btn btn-sm';
+  }
+
+  if (!Array.isArray(day.tempos) || !day.tempos.length) {
+    day.tempos = defaultTempos();
+  }
+  const tl = $('#temposList');
+  if (!day.tempos.length) {
+    tl.innerHTML = '<div class="empty-note">Nenhum horário ainda. Adicione saída, passagem de som, show, retorno...</div>';
+  } else if (!isTempoEdit) {
+    tl.innerHTML = day.tempos.map((t, i) => `
+      <button type="button" class="tempo-read-row" data-topen="${i}" title="Toque para editar">
+        <span class="tempo-time-badge">${esc(t.time || '--:--')}</span>
+        <span class="tempo-read-txt">${esc(t.txt || '(sem descrição)')}</span>
+      </button>`).join('') + '<div class="tempo-read-hint">Modo leitura: texto completo visível. Toque numa linha ou em "Editar" para alterar.</div>';
+  } else {
+    tl.innerHTML = day.tempos.map((t, i) => `
+      <div class="item-row">
+        <input type="time" value="${esc(t.time)}" data-tt="${i}" style="max-width:110px">
+        <input type="text" value="${esc(t.txt)}" data-tx="${i}" placeholder="Descrição" class="grow">
+        <button class="btn btn-icon btn-sm" data-tup="${i}" title="Subir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg></button>
+        <button class="btn btn-icon btn-sm" data-tdn="${i}" title="Descer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button class="btn btn-icon btn-sm btn-danger" data-tdel="${i}" title="Excluir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/></svg></button>
+      </div>`).join('');
+  }
+
+  const cl = $('#cargaList');
+  cl.innerHTML = day.carga.length ? day.carga.map((c, i) => `
+    <div class="item-row">
+      <input type="checkbox" ${c.done?'checked':''} data-cchk="${i}">
+      <input type="text" value="${esc(c.txt)}" data-ctx="${i}" placeholder="Item" class="grow ${c.done?'chk-done':''}">
+      <button class="btn btn-icon btn-sm btn-danger" data-cdel="${i}" title="Excluir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/></svg></button>
+    </div>`).join('') : '<div class="empty-note">Nenhum item de carga. Monte o checklist de equipamentos do dia.</div>';
+
+  const pl = $('#pdfList');
+  pl.innerHTML = day.pdfs.length ? day.pdfs.map((p, i) => `
+    <div class="item-row">
+      <span class="tag ${p.type==='aereo'?'tag-dob':'tag-show'}">${p.type==='aereo'?'Aéreo/Voucher':'Cronograma'}</span>
+      <span class="grow" style="font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+      <button class="btn btn-sm" data-popen="${i}">Abrir</button>
+      <button class="btn btn-sm btn-danger" data-pdel="${i}">Excluir</button>
+    </div>`).join('') : '<div class="empty-note">Nenhum PDF anexado nesta data.</div>';
+}
+
+/* ============ EVENTS: DAY PANEL ============ */
+async function persistDay() { await saveState(true); renderCal(); renderAgenda(); }
+$('#btnCloseDay').onclick = async () => {
+  state.ui.selDate = null;
+  await saveState(false);
+  $('#daySection').style.display = 'none';
+  renderCal();
+};
+
+
+$('#btnToggleShowEdit').onclick = async () => {
+  state.ui.showEditMode = !state.ui.showEditMode;
+  await saveState(false);
+  renderDay();
+};
+$('#btnAddShow').onclick = async () => {
+  const d = getDay(state.ui.selDate);
+  if (!d.tempos.length) d.tempos = defaultTempos();
+  d.shows.push(newShow());
+  state.ui.showEditMode = true;
+  await persistDay(); renderDay();
+  toast('Show adicionado — preencha os campos');
+};
+$('#showsList').addEventListener('change', async (e) => {
+  const d = getDay(state.ui.selDate);
+  if (e.target.dataset.climaCond !== undefined || e.target.dataset.climaTemp !== undefined) {
+    const i = +(e.target.dataset.climaCond ?? e.target.dataset.climaTemp);
+    const card = e.target.closest('.show-card');
+    const condSel = card ? card.querySelector(`[data-clima-cond="${i}"]`) : null;
+    const tempSel = card ? card.querySelector(`[data-clima-temp="${i}"]`) : null;
+    const inp = card ? card.querySelector(`input[data-f="clima"][data-i="${i}"]`) : null;
+    const cond = condSel ? condSel.value : '';
+    const temp = tempSel ? tempSel.value : '';
+    const combined = [temp, cond].filter(Boolean).join(' ');
+    d.shows[i].clima = combined || (inp ? inp.value : '');
+    await persistDay(); renderDay();
+    return;
+  }
+  const f = e.target.dataset.f, i = +e.target.dataset.i;
+  if (!f) return;
+  d.shows[i][f] = e.target.value;
+  await persistDay(); renderDay();
+});
+$('#showsList').addEventListener('input', (e) => {
+  const f = e.target.dataset.f, i = +e.target.dataset.i;
+  if (!f || !['endereco','cidade','local','clima','linkEvento','motorista','telMotorista','voo','hotel','distHotel','obs'].includes(f)) return;
+  getDay(state.ui.selDate).shows[i][f] = e.target.value;
+});
+$('#showsList').addEventListener('focusout', async () => {
+  if (!state.ui.selDate) return;
+  await saveState(true); renderCal(); renderAgenda();
+});
+$('#showsList').addEventListener('click', async (e) => {
+  const openEdit = e.target.closest('[data-sopen]');
+  if (openEdit) {
+    state.ui.showEditMode = true;
+    await saveState(false);
+    renderDay();
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (!del) return;
+  const i = +del.dataset.del;
+  confirmModal('Excluir show?', 'Os dados deste show serão removidos. PDFs e cronograma da data continuam salvos.', async () => {
+    getDay(state.ui.selDate).shows.splice(i, 1);
+    await persistDay(); renderDay(); toast('Show excluído');
+  });
+});
+
+// tempos
+$('#btnToggleTempoEdit').onclick = async () => {
+  state.ui.tempoEditMode = !state.ui.tempoEditMode;
+  await saveState(false);
+  renderDay();
+};
+$('#btnAddTempo').onclick = () => {
+  $('#temposAddRow').style.display = 'flex';
+  $('#newTempoTime').focus();
+};
+$('#btnConfirmTempo').onclick = addTempo;
+$('#newTempoTxt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTempo(); });
+async function addTempo() {
+  const time = $('#newTempoTime').value, txt = $('#newTempoTxt').value.trim();
+  if (!txt) { toast('Descreva o horário', 'err'); return; }
+  const d = getDay(state.ui.selDate);
+  d.tempos.push({ time, txt, done: false });
+  $('#newTempoTime').value = ''; $('#newTempoTxt').value = '';
+  await persistDay(); renderDay(); toast('Horário adicionado');
+}
+$('#temposList').addEventListener('change', async (e) => {
+  const i = e.target.dataset.tt ?? e.target.dataset.tx;
+  if (i === undefined) return;
+  const t = getDay(state.ui.selDate).tempos[+i];
+  if (e.target.dataset.tt !== undefined) t.time = e.target.value; else t.txt = e.target.value;
+  await persistDay();
+});
+$('#temposList').addEventListener('click', async (e) => {
+  const d = getDay(state.ui.selDate);
+  const openRow = e.target.closest('[data-topen]');
+  if (openRow && !state.ui.tempoEditMode) {
+    const idx = +openRow.dataset.topen;
+    const item = d.tempos[idx];
+    if (!item) return;
+    openModal('Editar horário', 'Altere o horário, a descrição ou exclua este item.',
+      `<div class="field" style="margin-top:8px"><label>Horário</label><input type="time" id="editTempoTime" value="${esc(item.time || '')}"></div>
+       <div class="field" style="margin-top:10px"><label>Descrição</label><input type="text" id="editTempoTxt" value="${esc(item.txt || '')}"></div>`,
+      [
+        { label: 'Excluir', cls: 'btn-danger', fn: async () => {
+          d.tempos.splice(idx, 1);
+          d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
+          await persistDay(); renderDay(); toast('Horário excluído');
+        }},
+        { label: 'Cancelar' },
+        { label: 'Salvar', cls: 'btn-pri', fn: async () => {
+          const newT = $('#editTempoTime').value;
+          const newX = $('#editTempoTxt').value.trim();
+          if (!newX) { toast('Descreva o horário', 'err'); return; }
+          d.tempos[idx] = { ...item, time: newT, txt: newX };
+          await persistDay(); renderDay(); toast('Horário atualizado');
+        }}
+      ]
+    );
+    return;
+  }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tdel !== undefined) {
+    d.tempos.splice(+b.dataset.tdel, 1); await persistDay(); renderDay();
+  } else if (b.dataset.tup !== undefined) {
+    const i = +b.dataset.tup; if (i > 0) { [d.tempos[i-1], d.tempos[i]] = [d.tempos[i], d.tempos[i-1]]; await persistDay(); renderDay(); }
+  } else if (b.dataset.tdn !== undefined) {
+    const i = +b.dataset.tdn; if (i < d.tempos.length-1) { [d.tempos[i+1], d.tempos[i]] = [d.tempos[i], d.tempos[i+1]]; await persistDay(); renderDay(); }
+  }
+});
+
+// carga
+$('#btnAddCarga').onclick = () => { $('#cargaAddRow').style.display = 'flex'; $('#newCargaTxt').focus(); };
+$('#btnConfirmCarga').onclick = addCarga;
+$('#newCargaTxt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addCarga(); });
+async function addCarga() {
+  const txt = $('#newCargaTxt').value.trim();
+  if (!txt) { toast('Descreva o item', 'err'); return; }
+  getDay(state.ui.selDate).carga.push({ txt, done: false });
+  $('#newCargaTxt').value = '';
+  await persistDay(); renderDay();
+}
+$('#cargaList').addEventListener('change', async (e) => {
+  if (e.target.dataset.cchk !== undefined) {
+    const i = +e.target.dataset.cchk;
+    getDay(state.ui.selDate).carga[i].done = e.target.checked;
+    await persistDay(); renderDay();
+  }
+});
+$('#cargaList').addEventListener('input', (e) => {
+  if (e.target.dataset.ctx !== undefined) getDay(state.ui.selDate).carga[+e.target.dataset.ctx].txt = e.target.value;
+});
+$('#cargaList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-cdel]');
+  if (!b) return;
+  getDay(state.ui.selDate).carga.splice(+b.dataset.cdel, 1);
+  await persistDay(); renderDay();
+});
+$('#cargaList').addEventListener('focusout', async () => { await saveState(true); });
+
+
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function pushPdfToCloud(id, name, buf) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/tour_sync?on_conflict=id`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        id: 'pdf:' + id,
+        payload: { name, b64: bufToB64(buf) },
+        updated_at: new Date().toISOString()
+      })
+    });
+    return res.ok;
+  } catch (_) { return false; }
+}
+async function pullPdfFromCloud(id) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/tour_sync?id=eq.${encodeURIComponent('pdf:' + id)}&select=payload`,
+      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].payload && rows[0].payload.b64) {
+      return { name: rows[0].payload.name || 'documento.pdf', data: b64ToBuf(rows[0].payload.b64) };
+    }
+    return null;
+  } catch (_) { return null; }
+}
+async function deletePdfFromCloud(id) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/tour_sync?id=eq.${encodeURIComponent('pdf:' + id)}`, {
+      method: 'DELETE',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+    });
+  } catch (_) {}
+}
+
+// pdf
+$('#btnAddPdf').onclick = () => { $('#pdfAddRow').style.display = 'flex'; $('#pdfFile').click(); };
+$('#btnConfirmPdf').onclick = async () => {
+  const file = $('#pdfFile').files[0];
+  if (!file) { toast('Escolha um PDF', 'err'); return; }
+  if (file.type !== 'application/pdf') { toast('Só PDF é aceito', 'err'); return; }
+  if (file.size > 15 * 1024 * 1024) { toast('PDF muito grande (máx 15MB)', 'err'); return; }
+  toast('Enviando PDF para a nuvem...');
+  const buf = await file.arrayBuffer();
+  const id = `${state.ui.selDate}_${Date.now()}`;
+  await idbSet('pdfs', id, { date: state.ui.selDate, name: file.name, data: buf });
+  const cloudOk = await pushPdfToCloud(id, file.name, buf);
+  getDay(state.ui.selDate).pdfs.push({ id, type: $('#pdfType').value, name: file.name });
+  $('#pdfFile').value = '';
+  await persistDay(); renderDay();
+  toast(cloudOk ? 'PDF anexado e sincronizado!' : 'PDF salvo só neste aparelho (falha na nuvem)', cloudOk ? 'ok' : 'err');
+};
+$('#pdfList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const isOpen = b.dataset.popen !== undefined;
+  const i = isOpen ? +b.dataset.popen : +b.dataset.pdel;
+  const p = getDay(state.ui.selDate).pdfs[i];
+  if (isOpen) {
+    const preTab = window.open('', '_blank');
+    let rec = await idbGet('pdfs', p.id);
+    if (!rec) {
+      toast('Baixando PDF da nuvem...');
+      const cloudRec = await pullPdfFromCloud(p.id);
+      if (cloudRec) {
+        rec = { date: state.ui.selDate, name: cloudRec.name, data: cloudRec.data };
+        await idbSet('pdfs', p.id, rec);
+      }
+    }
+    if (!rec) {
+      if (preTab) { try { preTab.close(); } catch (_) {} }
+      toast('PDF não encontrado na nuvem (anexe novamente no aparelho original)', 'err');
+      return;
+    }
+    const blob = new Blob([rec.data], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    $('#pdfExternal').href = url;
+    $('#pdfExternal').setAttribute('download', p.name || 'cronograma.pdf');
+    if (preTab) {
+      try {
+        preTab.location.href = url;
+        return;
+      } catch (_) {}
+    }
+    const direct = window.open(url, '_blank');
+    if (direct) return;
+    $('#pdfFrame').src = url;
+    $('#pdfViewer').style.display = 'flex';
+  } else {
+    confirmModal('Excluir PDF?', `"${p.name}" será removido permanentemente.`, async () => {
+      await idbDel('pdfs', p.id);
+      await deletePdfFromCloud(p.id);
+      getDay(state.ui.selDate).pdfs.splice(i, 1);
+      await persistDay(); renderDay(); toast('PDF excluído');
+    });
+  }
+});
+$('#pdfClose').onclick = () => {
+  $('#pdfViewer').style.display = 'none';
+  if ($('#pdfFrame').src && $('#pdfFrame').src.startsWith('blob:')) {
+    try { URL.revokeObjectURL($('#pdfFrame').src); } catch (_) {}
+  }
+  $('#pdfFrame').src = '';
+  $('#pdfExternal').href = '#';
+};
+
+/* ============ AGENDA / SEARCH ============ */
+function renderAgenda() {
+  const q = state.ui.search.trim().toLowerCase();
+  $('#searchWrap').style.display = state.ui.searchMode ? 'flex' : 'none';
+  $('#agendaTitle').textContent = state.ui.searchMode ? 'Resultados da busca' : 'Próximos shows';
+  const today = todayIso();
+  let entries = Object.entries(state.days)
+    .filter(([k, d]) => d.shows && d.shows.length)
+    .map(([k, d]) => [k, d])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  if (state.ui.searchMode) {
+    if (q) entries = entries.filter(([k, d]) => d.shows.some(s =>
+      [s.local, s.cidade, s.formato, s.endereco, s.hotel, s.motorista, s.obs].join(' ').toLowerCase().includes(q)));
+  } else {
+    entries = entries.filter(([k]) => k >= today);
+    if (!entries.length) {
+      $('#agendaList').innerHTML = '<div class="empty-note">Nenhum show agendado. Toque em um dia no calendário para criar.</div>';
+      return;
+    }
+  }
+  if (!entries.length && state.ui.searchMode) {
+    $('#agendaList').innerHTML = '<div class="empty-note">Nada encontrado.</div>';
+    return;
+  }
+  $('#agendaList').innerHTML = entries.map(([k, d]) => {
+    const dt = fromIso(k);
+    const kind = dayKind(d);
+    const badge = kind === 'dob' ? '<span class="tag tag-dob">Dobradinha</span>' : kind === 'fest' ? '<span class="tag tag-fest">Festival</span>' : '<span class="tag tag-show">Show</span>';
+    const past = k < today;
+    const cities = [...new Set(d.shows.map(s => s.cidade).filter(Boolean))].join(' · ');
+    const times = d.shows.map(s => s.showtime).filter(Boolean).join(' · ');
+    return `<div class="agenda-item" data-go="${k}" style="${past?'opacity:.55':''}">
+      <div class="agenda-date"><b>${dt.getDate()}</b><small>${MONTHS[dt.getMonth()].slice(0,3)}</small></div>
+      <div class="agenda-info">
+        <div class="t">${esc(cities || 'Show sem local definido')} ${badge}</div>
+        <div class="s">${esc(times || fmtDay(k))} ${past ? '· passado' : ''}</div>
+      </div>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--tx2)"><path d="m9 18 6-6-6-6"/></svg>
+    </div>`;
+  }).join('');
+}
+$('#agendaList').addEventListener('click', (e) => {
+  const it = e.target.closest('[data-go]');
+  if (it) {
+    const k = it.dataset.go;
+    const d = fromIso(k);
+    state.ui.calY = d.getFullYear(); state.ui.calM = d.getMonth();
+    selectDate(k);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+$('#searchInput').addEventListener('input', (e) => { state.ui.search = e.target.value; renderAgenda(); });
+$('#btnSearch').onclick = () => {
+  state.ui.searchMode = !state.ui.searchMode;
+  if (state.ui.searchMode) { $('#searchInput').focus(); } else { state.ui.search = ''; $('#searchInput').value = ''; }
+  renderAgenda();
+};
+$('#btnSyncNow').onclick = async () => { await pushToSupabase(true); await pullFromSupabase(false); };
+
+/* ============ CALENDAR EVENTS ============ */
+$('#calDays').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-date]');
+  if (b) selectDate(b.dataset.date);
+});
+$('#prevMonth').onclick = () => { state.ui.calM--; if (state.ui.calM < 0) { state.ui.calM = 11; state.ui.calY--; } renderCal(); };
+$('#nextMonth').onclick = () => { state.ui.calM++; if (state.ui.calM > 11) { state.ui.calM = 0; state.ui.calY++; } renderCal(); };
+$('#btnToday').onclick = () => {
+  const n = new Date();
+  state.ui.calY = n.getFullYear(); state.ui.calM = n.getMonth();
+  renderCal(); selectDate(todayIso());
+};
+$('#fab').onclick = () => $('#btnToday').click();
+
+/* ============ WHATSAPP SUMMARY ============ */
+/* ============ MODALS ============ */
+function openModal(title, msg, bodyHtml, actions) {
+  $('#modalTitle').textContent = title;
+  $('#modalMsg').textContent = msg;
+  $('#modalBody').innerHTML = bodyHtml || '';
+  const act = $('#modalActions');
+  act.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || '');
+    b.textContent = a.label;
+    b.onclick = () => { if (!a.keepOpen) closeModal(); a.fn && a.fn(); };
+    act.appendChild(b);
+  });
+  $('#overlay').classList.add('open');
+}
+function closeModal() { $('#overlay').classList.remove('open'); }
+function confirmModal(title, msg, fn) {
+  openModal(title, msg, '', [
+    { label: 'Cancelar', cls: '' },
+    { label: 'Excluir', cls: 'btn-danger', fn }
+  ]);
+}
+function promptModal(title, msg, value, fn) {
+  openModal(title, msg, `<input type="text" id="modalInput" value="${esc(value)}" style="margin-top:8px">`, [
+    { label: 'Cancelar' },
+    { label: 'Salvar', cls: 'btn-pri', fn: () => fn($('#modalInput').value) }
+  ]);
+  setTimeout(() => {
+    const inp = $('#modalInput');
+    if (inp) { inp.focus(); inp.select();
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { closeModal(); fn(inp.value); } });
+    }
+  }, 50);
+}
+$('#overlay').addEventListener('click', (e) => { if (e.target === $('#overlay')) closeModal(); });
+
+$('#brandTitle').onclick = () => editBrand('title');
+$('#brandSub').onclick = () => editBrand('sub');
+
+
+
+/* ============ BACKUP / EXPORT ============ */
+$('#btnData').onclick = async () => {
+  const pdfKeys = await idbKeys('pdfs');
+  const pdfs = [];
+  for (const k of pdfKeys) { const r = await idbGet('pdfs', k); pdfs.push([k, r]); }
+  const payload = { app: 'selfmademan', version: 1, exportedAt: new Date().toISOString(), state, pdfs };
+  openModal('Backup & Dados', 'Exporte tudo (inclusive PDFs) para um arquivo JSON, ou importe um backup.', '', [
+    { label: 'Fechar' },
+    { label: 'Importar JSON', cls: '', fn: importJson, keepOpen: true },
+    { label: 'Exportar JSON', cls: 'btn-pri', fn: () => {
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `selfmademan-backup-${todayIso()}.json`;
+      a.click();
+      toast('Backup exportado');
+    }}
+  ]);
+};
+function importJson() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'application/json';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.app !== 'selfmademan') { toast('Arquivo inválido', 'err'); return; }
+      confirmModal('Importar backup?', 'Isso substitui os dados atuais pelos do arquivo e envia para a nuvem.', async () => {
+        state = data.state;
+        for (const [k, v] of (data.pdfs || [])) await idbSet('pdfs', k, v);
+        await saveState(true); await saveBrand(false);
+        renderBrand(); renderCal(); renderDay(); renderAgenda();
+        toast('Backup importado!');
+      });
+    } catch { toast('Arquivo inválido', 'err'); }
+  };
+  inp.click();
+}
+
+/* ============ PWA ============ */
+(function pwa(){
+  const manifest = {
+    name: 'Kayblack agenda', short_name: 'Kayblack agenda',
+    start_url: '.', display: 'standalone', background_color: '#0b0f14', theme_color: '#0b0f14',
+    icons: [{
+      src: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b0f14"/><text x="256" y="320" font-family="Arial,sans-serif" font-size="220" font-weight="bold" fill="#f5a524" text-anchor="middle">K</text></svg>`),
+      sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(blob);
+  document.head.appendChild(link);
+})();
+
+/* ============ INIT ============ */
+(async function init(){
+  buildDow();
+  await openDB();
+  const savedState = await idbGet('kv', 'state');
+  if (savedState) state = { ...state, ...savedState, ui: { ...state.ui, ...(savedState.ui || {}) } };
+  const savedBrand = await idbGet('kv', 'brand');
+  if (savedBrand) state.brand = savedBrand;
+  if (!state.ui.searchMode) state.ui.searchMode = false;
+  if (state.ui.tempoEditMode === undefined) state.ui.tempoEditMode = false;
+  if (state.ui.showEditMode === undefined) state.ui.showEditMode = false;
+  renderBrand(); renderCal(); renderAgenda();
+  if (state.ui.selDate) { renderDay(); $('#daySection').style.display = ''; }
+  await pullFromSupabase(true);
+  startRealtime();
+})();
+})();
+</script>
+</body>
+</html>
