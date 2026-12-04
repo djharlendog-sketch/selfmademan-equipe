@@ -812,10 +812,25 @@ async function saveBrand(syncCloud = true) {
   if (syncCloud) await pushToSupabase(true);
 }
 
+function defaultTempos() {
+  return [
+    { time: '', txt: 'GR6 - CARREGAR VAN', done: false },
+    { time: '', txt: 'UNIPARE (POSTO)', done: false },
+    { time: '', txt: 'SAÍDA VAN', done: false },
+    { time: '', txt: 'CHEGADA PASSAGEM DE SOM', done: false },
+    { time: '', txt: 'INÍCIO PASSAGEM DE SOM', done: false },
+    { time: '', txt: 'FIM PASSAGEM DE SOM / ABERTURA DA CASA', done: false },
+    { time: '', txt: 'SEGUNDA SAÍDA VAN UNIPARE', done: false },
+    { time: '', txt: 'DJ LKUSH TOCANDO / TODOS EM POSIÇÃO', done: false },
+    { time: '', txt: 'SHOWTIME', done: false },
+    { time: '', txt: 'FIM/DESMONTAGEM/ATENDIMENTO FOTOS/UNIPARE X GR6.', done: false }
+  ];
+}
 function getDay(isoDate) {
-  if (!state.days[isoDate]) state.days[isoDate] = { shows: [], tempos: [], carga: [], pdfs: [] };
+  if (!state.days[isoDate]) state.days[isoDate] = { shows: [], tempos: defaultTempos(), carga: [], pdfs: [] };
   const d = state.days[isoDate];
-  if (!d.shows) d.shows = []; if (!d.tempos) d.tempos = [];
+  if (!d.shows) d.shows = [];
+  if (!d.tempos) d.tempos = defaultTempos();
   if (!d.carga) d.carga = []; if (!d.pdfs) d.pdfs = [];
   return d;
 }
@@ -1089,6 +1104,7 @@ $('#btnToggleShowEdit').onclick = async () => {
 };
 $('#btnAddShow').onclick = async () => {
   const d = getDay(state.ui.selDate);
+  if (!d.tempos.length) d.tempos = defaultTempos();
   d.shows.push(newShow());
   state.ui.showEditMode = true;
   await persistDay(); renderDay();
@@ -1157,7 +1173,7 @@ async function addTempo() {
   if (!txt) { toast('Descreva o horário', 'err'); return; }
   const d = getDay(state.ui.selDate);
   d.tempos.push({ time, txt, done: false });
-  d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
+  if (time) d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
   $('#newTempoTime').value = ''; $('#newTempoTxt').value = '';
   await persistDay(); renderDay(); toast('Horário adicionado');
 }
@@ -1190,7 +1206,7 @@ $('#temposList').addEventListener('click', async (e) => {
           const newX = $('#editTempoTxt').value.trim();
           if (!newX) { toast('Descreva o horário', 'err'); return; }
           d.tempos[idx] = { ...item, time: newT, txt: newX };
-          d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
+          if (newT) d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
           await persistDay(); renderDay(); toast('Horário atualizado');
         }}
       ]
