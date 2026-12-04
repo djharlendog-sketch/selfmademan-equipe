@@ -112,7 +112,7 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
 .card + .card, .sec + .sec, .sec + .card, .card + .sec { margin-top:16px; }
 .sec-title {
   font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--tx2); margin-bottom:12px; display:flex; align-items:center; gap:8px;
+  color:var(--tx2); margin-bottom:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
 }
 .sec-title .grow { flex:1; }
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -190,6 +190,27 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
 }
 .item-row input[type=text]:hover, .item-row input[type=time]:hover { border-color:var(--line2); background:var(--bg3); }
 .item-row input[type=text]:focus, .item-row input[type=time]:focus { background:var(--bg0); border-color:var(--pri); }
+
+/* MODO LEITURA DO CRONOGRAMA */
+.tempo-read-row {
+  display:flex; align-items:flex-start; gap:12px; padding:11px 12px;
+  background:var(--bg2); border:1px solid var(--line); border-radius:var(--r-s);
+  margin-bottom:7px; text-align:left; width:100%; transition:border-color .15s, background .15s;
+}
+.tempo-read-row:hover { border-color:var(--line2); background:var(--bg3); }
+.tempo-time-badge {
+  font-variant-numeric:tabular-nums; font-weight:800; font-size:.92rem;
+  color:var(--pri); background:var(--pri-bg); border:1px solid rgba(245,165,36,.28);
+  padding:3px 8px; border-radius:6px; flex-shrink:0; line-height:1.3;
+}
+.tempo-read-txt {
+  flex:1; font-size:.95rem; font-weight:600; color:var(--tx0);
+  line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.tempo-read-hint {
+  font-size:.72rem; color:var(--tx2); margin-top:4px;
+}
+
 .chk-done { text-decoration:line-through; opacity:.5; }
 .add-row { display:flex; gap:8px; margin-top:8px; }
 .add-row input { flex:1; }
@@ -334,7 +355,8 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Cronograma — Tempos &amp; Movimentos
         <span class="grow"></span>
-        <button class="btn btn-sm" id="btnAddTempo">+ Horário</button>
+        <button class="btn btn-sm" id="btnToggleTempoEdit" title="Alternar entre leitura limpa e edição">Editar</button>
+        <button class="btn btn-sm btn-pri" id="btnAddTempo">+ Horário</button>
       </div>
       <div id="temposList"></div>
       <div class="add-row" id="temposAddRow" style="display:none">
@@ -487,7 +509,7 @@ function idbKeys(store) {
 let state = {
   brand: { title: 'Selfmademan', sub: 'Equipe kayblack' },
   days: {},
-  ui: { calY: new Date().getFullYear(), calM: new Date().getMonth(), selDate: null, search: '', searchMode: false },
+  ui: { calY: new Date().getFullYear(), calM: new Date().getMonth(), selDate: null, search: '', searchMode: false, tempoEditMode: false },
   updatedAt: 0
 };
 
@@ -811,15 +833,32 @@ function renderDay() {
     }).join('');
   }
 
+  const isTempoEdit = !!state.ui.tempoEditMode;
+  const tBtn = $('#btnToggleTempoEdit');
+  if (tBtn) {
+    tBtn.textContent = isTempoEdit ? 'Ver leitura' : 'Editar';
+    tBtn.className = isTempoEdit ? 'btn btn-sm btn-ok' : 'btn btn-sm';
+  }
+
   const tl = $('#temposList');
-  tl.innerHTML = day.tempos.length ? day.tempos.map((t, i) => `
-    <div class="item-row">
-      <input type="time" value="${esc(t.time)}" data-tt="${i}" style="max-width:110px">
-      <input type="text" value="${esc(t.txt)}" data-tx="${i}" placeholder="Descrição" class="grow">
-      <button class="btn btn-icon btn-sm" data-tup="${i}" title="Subir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg></button>
-      <button class="btn btn-icon btn-sm" data-tdn="${i}" title="Descer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-      <button class="btn btn-icon btn-sm btn-danger" data-tdel="${i}" title="Excluir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/></svg></button>
-    </div>`).join('') : '<div class="empty-note">Nenhum horário ainda. Adicione saída, passagem de som, show, retorno...</div>';
+  if (!day.tempos.length) {
+    tl.innerHTML = '<div class="empty-note">Nenhum horário ainda. Adicione saída, passagem de som, show, retorno...</div>';
+  } else if (!isTempoEdit) {
+    tl.innerHTML = day.tempos.map((t, i) => `
+      <button type="button" class="tempo-read-row" data-topen="${i}" title="Toque para editar">
+        <span class="tempo-time-badge">${esc(t.time || '--:--')}</span>
+        <span class="tempo-read-txt">${esc(t.txt || '(sem descrição)')}</span>
+      </button>`).join('') + '<div class="tempo-read-hint">Modo leitura: texto completo visível. Toque numa linha ou em "Editar" para alterar.</div>';
+  } else {
+    tl.innerHTML = day.tempos.map((t, i) => `
+      <div class="item-row">
+        <input type="time" value="${esc(t.time)}" data-tt="${i}" style="max-width:110px">
+        <input type="text" value="${esc(t.txt)}" data-tx="${i}" placeholder="Descrição" class="grow">
+        <button class="btn btn-icon btn-sm" data-tup="${i}" title="Subir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg></button>
+        <button class="btn btn-icon btn-sm" data-tdn="${i}" title="Descer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button class="btn btn-icon btn-sm btn-danger" data-tdel="${i}" title="Excluir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/></svg></button>
+      </div>`).join('');
+  }
 
   const cl = $('#cargaList');
   cl.innerHTML = day.carga.length ? day.carga.map((c, i) => `
@@ -875,6 +914,11 @@ $('#showsList').addEventListener('click', async (e) => {
 });
 
 // tempos
+$('#btnToggleTempoEdit').onclick = async () => {
+  state.ui.tempoEditMode = !state.ui.tempoEditMode;
+  await saveState(false);
+  renderDay();
+};
 $('#btnAddTempo').onclick = () => {
   $('#temposAddRow').style.display = 'flex';
   $('#newTempoTime').focus();
@@ -899,6 +943,33 @@ $('#temposList').addEventListener('change', async (e) => {
 });
 $('#temposList').addEventListener('click', async (e) => {
   const d = getDay(state.ui.selDate);
+  const openRow = e.target.closest('[data-topen]');
+  if (openRow && !state.ui.tempoEditMode) {
+    const idx = +openRow.dataset.topen;
+    const item = d.tempos[idx];
+    if (!item) return;
+    openModal('Editar horário', 'Altere o horário, a descrição ou exclua este item.',
+      `<div class="field" style="margin-top:8px"><label>Horário</label><input type="time" id="editTempoTime" value="${esc(item.time || '')}"></div>
+       <div class="field" style="margin-top:10px"><label>Descrição</label><input type="text" id="editTempoTxt" value="${esc(item.txt || '')}"></div>`,
+      [
+        { label: 'Excluir', cls: 'btn-danger', fn: async () => {
+          d.tempos.splice(idx, 1);
+          d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
+          await persistDay(); renderDay(); toast('Horário excluído');
+        }},
+        { label: 'Cancelar' },
+        { label: 'Salvar', cls: 'btn-pri', fn: async () => {
+          const newT = $('#editTempoTime').value;
+          const newX = $('#editTempoTxt').value.trim();
+          if (!newX) { toast('Descreva o horário', 'err'); return; }
+          d.tempos[idx] = { ...item, time: newT, txt: newX };
+          d.tempos.sort((a,b) => (a.time||'99:99').localeCompare(b.time||'99:99'));
+          await persistDay(); renderDay(); toast('Horário atualizado');
+        }}
+      ]
+    );
+    return;
+  }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tdel !== undefined) {
     d.tempos.splice(+b.dataset.tdel, 1); await persistDay(); renderDay();
@@ -1217,6 +1288,7 @@ function importJson() {
   const savedBrand = await idbGet('kv', 'brand');
   if (savedBrand) state.brand = savedBrand;
   if (!state.ui.searchMode) state.ui.searchMode = false;
+  if (state.ui.tempoEditMode === undefined) state.ui.tempoEditMode = false;
   renderBrand(); renderCal(); renderAgenda();
   if (state.ui.selDate) { renderDay(); $('#daySection').style.display = ''; }
   await pullFromSupabase(true);
