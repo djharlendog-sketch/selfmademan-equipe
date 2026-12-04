@@ -650,7 +650,7 @@ function getSharedPayload() {
   for (const [k, d] of Object.entries(state.days || {})) {
     cleanDays[k] = {
       shows: Array.isArray(d.shows) ? d.shows : [],
-      tempos: Array.isArray(d.tempos) ? d.tempos : [],
+      tempos: (Array.isArray(d.tempos) && d.tempos.length) ? d.tempos : defaultTempos(),
       carga: Array.isArray(d.carga) ? d.carga : [],
       pdfs: Array.isArray(d.pdfs) ? d.pdfs.map(p => ({ id: p.id, type: p.type, name: p.name })) : []
     };
@@ -1049,6 +1049,9 @@ function renderDay() {
     tBtn.className = isTempoEdit ? 'btn btn-sm btn-ok' : 'btn btn-sm';
   }
 
+  if (!Array.isArray(day.tempos) || !day.tempos.length) {
+    day.tempos = defaultTempos();
+  }
   const tl = $('#temposList');
   if (!day.tempos.length) {
     tl.innerHTML = '<div class="empty-note">Nenhum horário ainda. Adicione saída, passagem de som, show, retorno...</div>';
