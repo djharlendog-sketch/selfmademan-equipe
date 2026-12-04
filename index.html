@@ -985,7 +985,25 @@ function renderDay() {
         <div class="grid3">
           <div class="field"><label>Saída / Chamada</label><input type="time" data-f="horaSaida" data-i="${i}" value="${esc(s.horaSaida)}"></div>
           <div class="field"><label>Showtime</label><input type="time" data-f="showtime" data-i="${i}" value="${esc(s.showtime)}"></div>
-          <div class="field"><label>Clima</label><input type="text" data-f="clima" data-i="${i}" placeholder="Ex.: 28° sol" value="${esc(s.clima)}"></div>
+          <div class="field"><label>Clima</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select data-clima-cond="${i}" style="max-width:135px" aria-label="Condição do clima">
+                ${['','☀️ Sol','⛅ Nublado','☁️ Encoberto','🌧️ Chuva','⛈️ Tempestade','🌦️ Garoa','🌙 Noite limpa','🌬️ Vento'].map(c=>{
+                  const curVal = String(s.clima||'');
+                  const matched = c && curVal.includes(c.replace(/^[^\s]+\s+/, ''));
+                  return `<option value="${esc(c)}" ${matched?'selected':''}>${c||'Condição'}</option>`;
+                }).join('')}
+              </select>
+              <select data-clima-temp="${i}" style="max-width:95px" aria-label="Graus">
+                ${['','14°','16°','18°','20°','22°','24°','26°','28°','30°','32°','34°','36°'].map(g=>{
+                  const curVal = String(s.clima||'');
+                  const matched = g && curVal.startsWith(g);
+                  return `<option value="${g}" ${matched?'selected':''}>${g||'°C'}</option>`;
+                }).join('')}
+              </select>
+              <input type="text" data-f="clima" data-i="${i}" placeholder="Ex.: 28° ☀️ Sol" value="${esc(s.clima)}">
+            </div>
+          </div>
           <div class="field"><label>Local</label><input type="text" data-f="local" data-i="${i}" placeholder="Nome do local/evento" value="${esc(s.local)}"></div>
           <div class="field"><label>Cidade</label><input type="text" data-f="cidade" data-i="${i}" placeholder="Cidade - UF" value="${esc(s.cidade)}"></div>
           <div class="field"><label>Transporte</label>
@@ -1077,9 +1095,22 @@ $('#btnAddShow').onclick = async () => {
   toast('Show adicionado — preencha os campos');
 };
 $('#showsList').addEventListener('change', async (e) => {
+  const d = getDay(state.ui.selDate);
+  if (e.target.dataset.climaCond !== undefined || e.target.dataset.climaTemp !== undefined) {
+    const i = +(e.target.dataset.climaCond ?? e.target.dataset.climaTemp);
+    const card = e.target.closest('.show-card');
+    const condSel = card ? card.querySelector(`[data-clima-cond="${i}"]`) : null;
+    const tempSel = card ? card.querySelector(`[data-clima-temp="${i}"]`) : null;
+    const inp = card ? card.querySelector(`input[data-f="clima"][data-i="${i}"]`) : null;
+    const cond = condSel ? condSel.value : '';
+    const temp = tempSel ? tempSel.value : '';
+    const combined = [temp, cond].filter(Boolean).join(' ');
+    d.shows[i].clima = combined || (inp ? inp.value : '');
+    await persistDay(); renderDay();
+    return;
+  }
   const f = e.target.dataset.f, i = +e.target.dataset.i;
   if (!f) return;
-  const d = getDay(state.ui.selDate);
   d.shows[i][f] = e.target.value;
   await persistDay(); renderDay();
 });
