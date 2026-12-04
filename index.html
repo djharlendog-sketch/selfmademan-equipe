@@ -170,7 +170,7 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
   display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; flex-shrink:0;
 }
 .show-del { margin-left:auto; }
-.links-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.links-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 .chip {
   display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:999px;
   background:var(--bg3); border:1px solid var(--line2); font-size:.78rem; font-weight:600;
@@ -178,6 +178,30 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
 }
 .chip:hover { border-color:var(--pri); color:var(--pri); }
 .chip svg { width:14px; height:14px; }
+
+/* MODO LEITURA DOS CAMPOS DO SHOW */
+.show-read-grid {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;
+}
+.show-read-item {
+  background:var(--bg1); border:1px solid var(--line); border-radius:var(--r-s);
+  padding:8px 10px;
+}
+.show-read-item.wide { grid-column:1 / -1; }
+.show-read-lbl {
+  font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--tx2); margin-bottom:2px;
+}
+.show-read-val {
+  font-size:.94rem; font-weight:700; color:var(--tx0);
+  white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.35;
+}
+.show-read-meta {
+  display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;
+  font-size:.78rem; font-weight:700; color:var(--pri);
+  background:var(--pri-bg); border:1px solid rgba(245,165,36,.25);
+  padding:3px 9px; border-radius:999px;
+}
 
 /* LISTS (tempos, carga, pdf) */
 .item-row {
@@ -341,6 +365,7 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
           <div class="day-sub" id="daySub">—</div>
         </div>
         <span id="dayBadge"></span>
+        <button class="btn btn-sm" id="btnToggleShowEdit" title="Alternar entre leitura limpa e edição">Editar</button>
         <button class="btn btn-pri btn-sm" id="btnAddShow">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           Novo show
@@ -509,7 +534,7 @@ function idbKeys(store) {
 let state = {
   brand: { title: 'Selfmademan', sub: 'Equipe kayblack' },
   days: {},
-  ui: { calY: new Date().getFullYear(), calM: new Date().getMonth(), selDate: null, search: '', searchMode: false, tempoEditMode: false },
+  ui: { calY: new Date().getFullYear(), calM: new Date().getMonth(), selDate: null, search: '', searchMode: false, tempoEditMode: false, showEditMode: false },
   updatedAt: 0
 };
 
@@ -781,6 +806,13 @@ function renderDay() {
     : kind === 'dob' ? '<span class="tag tag-dob">Dobradinha</span>'
     : kind === 'fest' ? '<span class="tag tag-fest">Festival</span>' : '';
 
+  const isShowEdit = !!state.ui.showEditMode;
+  const sBtn = $('#btnToggleShowEdit');
+  if (sBtn) {
+    sBtn.textContent = isShowEdit ? 'Ver leitura' : 'Editar';
+    sBtn.className = isShowEdit ? 'btn btn-sm btn-ok' : 'btn btn-sm';
+  }
+
   const sl = $('#showsList');
   if (!n) {
     sl.innerHTML = `<div class="empty-note">Use "Novo show" para começar o dia. Tudo é salvo automaticamente.</div>`;
@@ -789,6 +821,47 @@ function renderDay() {
       const maps = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
       const waze = s.endereco ? `https://waze.com/ul?q=${encodeURIComponent(s.endereco)}&navigate=yes` : '';
       const ig = s.linkEvento ? (s.linkEvento.startsWith('http') ? s.linkEvento : 'https://instagram.com/' + s.linkEvento.replace('@','')) : '';
+      const linksHtml = (maps||waze||ig||s.telMotorista) ? `<div class="links-row">
+        ${maps?`<a class="chip" href="${esc(maps)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>Maps</a>`:''}
+        ${waze?`<a class="chip" href="${esc(waze)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Waze</a>`:''}
+        ${ig?`<a class="chip" href="${esc(ig)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>`:''}
+        ${s.telMotorista?`<a class="chip" href="https://wa.me/55${esc(s.telMotorista).replace(/\D/g,'')}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Motorista</a>`:''}
+      </div>` : '';
+
+      if (!isShowEdit) {
+        const filled = [
+          { lbl: 'Saída / Chamada', val: s.horaSaida },
+          { lbl: 'Showtime', val: s.showtime },
+          { lbl: 'Clima', val: s.clima },
+          { lbl: 'Local', val: s.local },
+          { lbl: 'Cidade', val: s.cidade },
+          { lbl: 'Transporte', val: s.transporte },
+          { lbl: 'Endereço do show', val: s.endereco, wide: true },
+          { lbl: 'Link / Instagram do evento', val: s.linkEvento, wide: true },
+          { lbl: 'Motorista', val: s.motorista },
+          { lbl: 'Telefone do motorista', val: s.telMotorista },
+          { lbl: 'Voo / Companhia / Localizador', val: s.voo, wide: true },
+          { lbl: 'Hotel', val: s.hotel },
+          { lbl: 'Distância / tempo base–hotel–show', val: s.distHotel },
+          { lbl: 'Observações', val: s.obs, wide: true }
+        ].filter(item => String(item.val ?? '').trim() !== '');
+
+        return `<div class="show-card">
+          <div class="show-card-top">
+            <div class="show-idx">${i+1}</div>
+            <span class="show-read-meta">${esc(s.formato || 'Show Completo')}${s.tipo==='festival'?' · FESTIVAL':''}</span>
+            <button class="btn btn-sm show-del" data-sopen="${i}">Editar</button>
+          </div>
+          ${filled.length ? `<div class="show-read-grid">${filled.map(item => `
+            <div class="show-read-item${item.wide?' wide':''}">
+              <div class="show-read-lbl">${esc(item.lbl)}</div>
+              <div class="show-read-val">${esc(item.val)}</div>
+            </div>`).join('')}</div>`
+          : '<div class="empty-note">Nenhum dado preenchido neste show ainda. Toque em "Editar" para preencher.</div>'}
+          ${linksHtml}
+        </div>`;
+      }
+
       return `<div class="show-card">
         <div class="show-card-top">
           <div class="show-idx">${i+1}</div>
@@ -823,12 +896,7 @@ function renderDay() {
           <div class="field"><label>Distância / tempo base–hotel–show</label><input type="text" data-f="distHotel" data-i="${i}" placeholder="Ex.: 12 km · 25 min" value="${esc(s.distHotel)}"></div>
           <div class="field"><label>Observações</label><input type="text" data-f="obs" data-i="${i}" placeholder="Detalhes da produção" value="${esc(s.obs)}"></div>
         </div>
-        ${(maps||waze||ig||s.telMotorista) ? `<div class="links-row">
-          ${maps?`<a class="chip" href="${esc(maps)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>Maps</a>`:''}
-          ${waze?`<a class="chip" href="${esc(waze)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Waze</a>`:''}
-          ${ig?`<a class="chip" href="${esc(ig)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>`:''}
-          ${s.telMotorista?`<a class="chip" href="https://wa.me/55${esc(s.telMotorista).replace(/\D/g,'')}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Motorista</a>`:''}
-        </div>`:''}
+        ${linksHtml}
       </div>`;
     }).join('');
   }
@@ -881,9 +949,15 @@ function renderDay() {
 /* ============ EVENTS: DAY PANEL ============ */
 async function persistDay() { await saveState(true); renderCal(); renderAgenda(); }
 
+$('#btnToggleShowEdit').onclick = async () => {
+  state.ui.showEditMode = !state.ui.showEditMode;
+  await saveState(false);
+  renderDay();
+};
 $('#btnAddShow').onclick = async () => {
   const d = getDay(state.ui.selDate);
   d.shows.push(newShow());
+  state.ui.showEditMode = true;
   await persistDay(); renderDay();
   toast('Show adicionado — preencha os campos');
 };
@@ -904,6 +978,13 @@ $('#showsList').addEventListener('focusout', async () => {
   await saveState(true); renderCal(); renderAgenda();
 });
 $('#showsList').addEventListener('click', async (e) => {
+  const openEdit = e.target.closest('[data-sopen]');
+  if (openEdit) {
+    state.ui.showEditMode = true;
+    await saveState(false);
+    renderDay();
+    return;
+  }
   const del = e.target.closest('[data-del]');
   if (!del) return;
   const i = +del.dataset.del;
@@ -1289,6 +1370,7 @@ function importJson() {
   if (savedBrand) state.brand = savedBrand;
   if (!state.ui.searchMode) state.ui.searchMode = false;
   if (state.ui.tempoEditMode === undefined) state.ui.tempoEditMode = false;
+  if (state.ui.showEditMode === undefined) state.ui.showEditMode = false;
   renderBrand(); renderCal(); renderAgenda();
   if (state.ui.selDate) { renderDay(); $('#daySection').style.display = ''; }
   await pullFromSupabase(true);
