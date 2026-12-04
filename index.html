@@ -426,6 +426,8 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
       <span><i class="leg-future"></i> Show (ainda não passou / hoje)</span>
       <span><i class="leg-past"></i> Show passado</span>
     </div>
+  </section>
+
   <!-- PAINEL DO DIA -->
   <div class="day-inline-panel" id="daySection" style="display:none">
     <div class="card">
@@ -496,8 +498,6 @@ svg.ic { width:16px; height:16px; flex-shrink:0; }
       </div>
     </div>
   </div>
-
-  </section>
 
   <!-- AGENDA / BUSCA -->
   <section class="sec card" id="agendaSection">
@@ -903,7 +903,7 @@ async function selectDate(dIso) {
   renderCal(); renderDay(); renderAgenda();
   const panel = $('#daySection');
   panel.style.display = '';
-  panel.scrollIntoView({ behavior: 'nearest', block: 'nearest' });
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 /* ============ DAY PANEL ============ */
@@ -941,7 +941,8 @@ function renderDay() {
     sl.innerHTML = day.shows.map((s, i) => {
       const maps = s.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.endereco)}` : '';
       const waze = s.endereco ? `https://waze.com/ul?q=${encodeURIComponent(s.endereco)}&navigate=yes` : '';
-      const ig = s.linkEvento ? (s.linkEvento.startsWith('http') ? s.linkEvento : 'https://instagram.com/' + s.linkEvento.replace('@','')) : '';
+      const rawLink = String(s.linkEvento || '').trim().replace(/\s+/g, '');
+      const ig = rawLink ? (rawLink.startsWith('http') ? rawLink : 'https://instagram.com/' + rawLink.replace(/^@/, '')) : '';
       const linksHtml = (maps||waze||ig||s.telMotorista) ? `<div class="links-row">
         ${maps?`<a class="chip" href="${esc(maps)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>Maps</a>`:''}
         ${waze?`<a class="chip" href="${esc(waze)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Waze</a>`:''}
@@ -1128,7 +1129,7 @@ $('#showsList').addEventListener('change', async (e) => {
   }
   const f = e.target.dataset.f, i = +e.target.dataset.i;
   if (!f) return;
-  d.shows[i][f] = e.target.value;
+  d.shows[i][f] = f === 'linkEvento' ? String(e.target.value || '').trim().replace(/\s+/g, '') : e.target.value;
   await persistDay(); renderDay();
 });
 $('#showsList').addEventListener('input', (e) => {
@@ -1526,7 +1527,13 @@ function importJson() {
       const data = JSON.parse(await f.text());
       if (data.app !== 'selfmademan') { toast('Arquivo inválido', 'err'); return; }
       confirmModal('Importar backup?', 'Isso substitui os dados atuais pelos do arquivo e envia para a nuvem.', async () => {
-        state = data.state;
+        state = {
+          ...state,
+          ...data.state,
+          brand: { ...state.brand, ...(data.state?.brand || {}) },
+          days: data.state?.days || {},
+          ui: { ...state.ui, ...(data.state?.ui || {}) }
+        };
         for (const [k, v] of (data.pdfs || [])) await idbSet('pdfs', k, v);
         await saveState(true); await saveBrand(false);
         renderBrand(); renderCal(); renderDay(); renderAgenda();
@@ -1541,7 +1548,7 @@ function importJson() {
 (function pwa(){
   const manifest = {
     name: 'Kayblack agenda', short_name: 'Kayblack agenda',
-    start_url: '.', display: 'standalone', background_color: '#0b0f14', theme_color: '#0b0f14',
+    start_url: window.location.href, display: 'standalone', background_color: '#0b0f14', theme_color: '#0b0f14',
     icons: [{
       src: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b0f14"/><text x="256" y="320" font-family="Arial,sans-serif" font-size="220" font-weight="bold" fill="#f5a524" text-anchor="middle">K</text></svg>`),
       sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'
